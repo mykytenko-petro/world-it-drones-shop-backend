@@ -12,7 +12,7 @@
     "formatter": {
         "enabled": true,
         "formatWithErrors": false,
-        "indentStyle": "space",
+        "indentStyle": "tab",
         "indentWidth": 4,
         "lineEnding": "lf",
         "lineWidth": 80,
