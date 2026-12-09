@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "run": "npx tsc --noEmit && npx tsx src/main.ts"
+    "start": "npx tsc --noEmit && npx tsx src/main.ts"
   },
   "dependencies": {
     "@prisma/orm-family-sql": "^8.0.0-rc.28",
