@@ -1,1 +1,106 @@
 // use prisma-8
+
+model User {
+  id           Int       @id @default(autoincrement())
+  firstName    String
+  lastName     String?
+  patronymic   String?
+  email        String    @unique
+  passwordHash String    @unique
+  birthDate    DateTime?
+  phone        String?
+  addresses    Address[]
+  orders       Order[]
+  cart         Cart?
+  sessions     Session[]
+}
+
+model Order {
+  id                  Int              @id @default(autoincrement())
+  userId              Int
+  user                User             @relation(fields: [userId], references: [id])
+  cartId              Int
+  cart                Cart             @relation(fields: [cartId], references: [id])
+  orderNumber         Int
+  shipmentNumber      Int
+  recipientName       String
+  recipientSurname    String
+  recipientPatronymic String
+  recipientPhone      String
+  recipientEmail      String
+  comment             String
+  deliveryMethod DeliveryMethod[] @relation("OrderDeliveryMethods")
+  deliveryCity        String?
+  deliveryAddress     String?
+  courierAddressId    Int
+  courierAddress      Address          @relation(fields: [courierAddressId], references: [id])
+  paymentMethod       Boolean
+  discount            Int?
+  totalPrice          Int
+  finalPrice          Int
+}
+
+model Address {
+  id        Int     @id @default(autoincrement())
+  userId    Int
+  user      User    @relation(fields: [userId], references: [id])
+  city      String
+  street    String
+  building  String
+  apartment String?
+  entrance  String?
+  isDefault Boolean
+  orders    Order[]
+}
+
+model DeliveryMethod {
+  id        Int     @id @default(autoincrement())
+  city      String
+  address   String
+  icon      String
+  isCourier Boolean
+}
+
+model Product {
+  id          Int            @id @default(autoincrement())
+  name        String         @unique
+  description String?
+  price       Int
+  oldPrice    Int?
+  categoryId  Int
+  category    Category       @relation(fields: [categoryId], references: [id])
+  images      ProductImage[]
+  isAvailable Boolean
+  carts       Cart[]
+}
+
+model ProductImage {
+  id        Int     @id @default(autoincrement())
+  url       String
+  isMain    Boolean
+  productId Int
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+model Category {
+  id       Int       @id @default(autoincrement())
+  name     String
+  products Product[]
+}
+
+model Session {
+  id        Int      @id @default(autoincrement())
+  tokenHash String   @unique
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+}
+
+model Cart {
+  id       Int       @id @default(autoincrement())
+  userId   Int       @unique
+  user     User      @relation(fields: [userId], references: [id])
+  products Product[]
+  orders   Order[]
+}
