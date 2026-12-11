@@ -1,7 +1,7 @@
 export interface ValidationIssue {
-    path: string,
-    message: string
-};
+	path: string;
+	message: string;
+}
 
 export class AppError extends Error {
 	readonly status: number;
@@ -39,9 +39,9 @@ export class UnauthorizedError extends AppError {
 }
 
 export class ValidationError extends AppError {
-    readonly errors: ValidationIssue[];
-    constructor(message: string, status: number, errors: ValidationIssue[]) {
-        super(status, message);
-        this.errors = errors
-    }
+	readonly errors: ValidationIssue[];
+	constructor(message: string, status: number, errors: ValidationIssue[]) {
+		super(status, message);
+		this.errors = errors;
+	}
 }

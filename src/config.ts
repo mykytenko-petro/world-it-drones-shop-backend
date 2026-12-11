@@ -1,9 +1,17 @@
-import dotenv from 'dotenv';
+export interface Config {
+	databaseUrl: string;
+}
 
-dotenv.config();
+function required(name: string): string {
+	const value = process.env[name];
+	if (!value) {
+		throw new Error(`${name} is not defined`);
+	}
+	return value;
+}
 
-const DATABASE_URL = process.env['DATABASE_URL']
-
-export const config = {
-  DATABASE_URL,
-} as const;
+export function createConfig(): Config {
+	return {
+		databaseUrl: required("DATABASE_URL"),
+	};
+}
