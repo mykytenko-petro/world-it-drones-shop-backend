@@ -1,24 +1,21 @@
-import { createHash, randomUUID } from "crypto";
+import { createHash, randomUUID } from "node:crypto";
 import "dotenv/config";
 import jwt from "jsonwebtoken";
 import type { TokenService } from "../features/auth/application/auth.types";
 
-interface TokenServiceOptions {
-	accessSecret: string;
-	refreshSecret: string;
-}
-
-export function createTokenService(options: TokenServiceOptions): TokenService {
+export function createTokenSigner(accessSecret: string,
+	refreshSecret: string
+): TokenService {
 	return {
 		signAccessToken(userId: number): string {
-			return jwt.sign({}, options.accessSecret, {
+			return jwt.sign({}, accessSecret, {
 				algorithm: "HS256",
 				subject: String(userId),
 				expiresIn: "15m",
 			});
 		},
 		signRefreshToken(userId: number): string {
-			return jwt.sign({ type: "refresh" }, options.refreshSecret, {
+			return jwt.sign({ type: "refresh" }, refreshSecret, {
 				algorithm: "HS256",
 				subject: String(userId),
 				jwtid: randomUUID(),
@@ -27,7 +24,7 @@ export function createTokenService(options: TokenServiceOptions): TokenService {
 		},
 		verifyAccessToken(token: string): number {
 			try {
-				const payload = jwt.verify(token, options.accessSecret, {
+				const payload = jwt.verify(token, accessSecret, {
 					algorithms: ["HS256"],
 				});
 				if (typeof payload === "string" || typeof payload.sub !== "string") {
@@ -35,13 +32,13 @@ export function createTokenService(options: TokenServiceOptions): TokenService {
 				}
 				const userId = Number(payload.sub);
 				return userId;
-			} catch (error) {
+			} catch (_error) {
 				throw new Error("INVALID_ACCESS_TOKEN");
 			}
 		},
 		verifyRefreshToken(token: string): number {
 			try {
-				const payload = jwt.verify(token, options.refreshSecret, {
+				const payload = jwt.verify(token, refreshSecret, {
 					algorithms: ["HS256"],
 				});
 				if (
@@ -53,7 +50,7 @@ export function createTokenService(options: TokenServiceOptions): TokenService {
 				}
 				const userId = Number(payload.sub);
 				return userId;
-			} catch (error) {
+			} catch (_error) {
 				throw new Error("INVALID_REFRESH_TOKEN");
 			}
 		},
