@@ -1,8 +1,3 @@
-import dotenv from 'dotenv';
-import { AppError } from './shared/error';
-
-dotenv.config();
-
 export interface Config {
   databaseUrl: string;
 }
@@ -10,7 +5,7 @@ export interface Config {
 function required(name: string): string {
   const value = process.env[name];
   if (!value) {
-    throw new AppError(500, `${name} is not defined`);
+    throw new Error(`${name} is not defined`);
   }
   return value;
 }
