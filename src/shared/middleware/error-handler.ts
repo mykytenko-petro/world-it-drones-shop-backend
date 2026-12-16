@@ -12,6 +12,14 @@ export function errorHandler(
 		return;
 	}
 
+	if (error instanceof ValidationError) {
+		res.status(error.status).json({
+			message: error.message,
+			errors: error.errors,
+		});
+		return;
+	}
+
 	if (error instanceof AppError) {
 		res.status(error.status).json({
 			message: error.message,
@@ -19,20 +27,14 @@ export function errorHandler(
 		return;
 	}
 
-	if (error instanceof ValidationError) {
-		res.status(error.status).json({
-			message: error.message,
-			errors: error.errors,
-		});
-	}
-
 	if (error instanceof Error && "type" in error) {
 		if (error.type === "entity.parse.failed") {
 			res.status(400).json({
-				message: "Invalid json",
+				message: "Invalid JSON",
 			});
 			return;
 		}
+
 		if (error.type === "entity.too.large") {
 			res.status(413).json({
 				message: "Request body is too large",
@@ -40,7 +42,7 @@ export function errorHandler(
 			return;
 		}
 	}
-    
+
 	res.status(500).json({
 		message: "Internal server error",
 	});
