@@ -32,6 +32,12 @@ export class InvalidDataError extends AppError {
 	}
 }
 
+export class TooManyRequestsError extends AppError {
+	constructor() {
+		super(429, `Too many requests.`);
+	}
+}
+
 export class UnauthorizedError extends AppError {
 	constructor(message = `Unauthorized.`) {
 		super(401, message);
