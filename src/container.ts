@@ -1,22 +1,32 @@
 import type { Config } from "./config";
-import { createEmailFabric } from "./lib/email";
+import { createAuthHandler, createAuthRouter } from "./features/auth";
+import { createEmailService } from "./lib/email";
 import { createPasswordHasher } from "./lib/password";
-import { createTokenSigner } from "./lib/tokens";
-
+import { createTokenService } from "./lib/tokens";
 
 export function createContainer(config: Config) {
     // lib
     const passwordHasher = createPasswordHasher(config.passwordPepper);
-    const tokenSigner = createTokenSigner(
+    const tokenService = createTokenService(
         config.jwtAccessSecret,
         config.jwtRefreshSecret,
         config.jwtVerificationSecret
     );
-    const emailFabric = createEmailFabric()
+    const emailService = createEmailService(
+		config.emailHost,
+		config.emailUser,
+		config.emailPass
+	)
 
-    return {
-        routers: {
+	// handlers
+	const authHandler = createAuthHandler();
+	
+	// routers
+	const authRouter = createAuthRouter(authHandler);
 
-        },
-    };
+	return {
+		routers: {
+			authRouter,
+		},
+	};
 }

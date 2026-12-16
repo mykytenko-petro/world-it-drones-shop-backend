@@ -1,7 +1,4 @@
-export interface ValidationIssue {
-	path: string;
-	message: string;
-}
+import type { ValidationIssue } from "./dto"
 
 export class AppError extends Error {
 	readonly status: number;
@@ -28,18 +25,25 @@ export class ConflictError extends AppError {
 
 export class InvalidDataError extends AppError {
 	constructor() {
-		super(422, `Data is invalid.`);
+		super(422, "Data is invalid.");
+	}
+}
+
+export class TooManyRequestsError extends AppError {
+	constructor() {
+		super(429, `Too many requests.`);
 	}
 }
 
 export class UnauthorizedError extends AppError {
-	constructor(message = `Unauthorized.`) {
+	constructor(message = "Unauthorized.") {
 		super(401, message);
 	}
 }
 
 export class ValidationError extends AppError {
 	readonly errors: ValidationIssue[];
+
 	constructor(message: string, status: number, errors: ValidationIssue[]) {
 		super(status, message);
 		this.errors = errors;

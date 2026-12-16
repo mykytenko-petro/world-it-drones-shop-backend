@@ -1,12 +1,13 @@
 import { createHash, randomUUID } from "node:crypto";
 import "dotenv/config";
 import jwt from "jsonwebtoken";
-import type { TokenService } from "../features/auth/application/auth.types";
-export function createTokenSigner(
+import type { TokenServiceContract } from "../features/auth/application/auth.types";
+
+export function createTokenService(
 	accessSecret: string,
 	refreshSecret: string,
-	verifySecret: string
-): TokenService {
+	verifySecret: string,
+): TokenServiceContract {
 	return {
 		signAccessToken(userId: number): string {
 			return jwt.sign({}, accessSecret, {
@@ -28,7 +29,10 @@ export function createTokenSigner(
 				const payload = jwt.verify(token, accessSecret, {
 					algorithms: ["HS256"],
 				});
-				if (typeof payload === "string" || typeof payload.sub !== "string") {
+				if (
+					typeof payload === "string" ||
+					typeof payload.sub !== "string"
+				) {
 					throw new Error();
 				}
 				const userId = Number(payload.sub);
@@ -55,8 +59,8 @@ export function createTokenSigner(
 				throw new Error("INVALID_REFRESH_TOKEN");
 			}
 		},
-		signVerificationToken(email: string){
-			const modifiedEmail= email.trim().toLowerCase()
+		signVerificationToken(email: string) {
+			const modifiedEmail = email.trim().toLowerCase();
 			return jwt.sign({}, verifySecret, {
 				algorithm: "HS256",
 				subject: modifiedEmail,
@@ -68,10 +72,13 @@ export function createTokenSigner(
 				const payload = jwt.verify(token, verifySecret, {
 					algorithms: ["HS256"],
 				});
-				if (typeof payload === "string" || typeof payload.sub !== "string") {
+				if (
+					typeof payload === "string" ||
+					typeof payload.sub !== "string"
+				) {
 					throw new Error();
 				}
-				const email = payload.sub.trim().toLowerCase()
+				const email = payload.sub.trim().toLowerCase();
 				if (!email) {
 					throw new Error();
 				}
@@ -82,6 +89,6 @@ export function createTokenSigner(
 		},
 		hash(token: string): string {
 			return createHash("sha256").update(token).digest("hex");
-		}
-	}
+		},
+	};
 }
