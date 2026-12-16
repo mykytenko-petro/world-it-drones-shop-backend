@@ -25,21 +25,34 @@ function optionalInt(name: string, fallback: number) {
 }
 
 export function createConfig(): Config {
-	return {
-		databaseUrl: required("DATABASE_URL"),
+    return {
+        databaseUrl: required("DATABASE_URL"),
+        
 		passwordPepper: Buffer.from(required("PASSWORD_PEPPER"), "hex"),
-		jwtAccessSecret: required("JWT_ACCESS_SECRET"),
-		jwtRefreshSecret: required("JWT_REFRESH_SECRET"),
+
+        jwtAccessSecret: required("JWT_ACCESS_SECRET"),
+        jwtRefreshSecret: required("JWT_REFRESH_SECRET"),
+        jwtVerificationSecret: required("JWT_VERIFICATION_SECRET"),
+        
+		emailHost: required("EMAIL_HOST"),
+		emailUser: required("EMAIL_USER"),
+		emailPass: required("EMAIL_PASS"),
+
 		corsOrigin: required("CORS_ORIGIN"),
+        
 		serverPort: optionalInt("SERVER_PORT", 8000),
-	};
+    };
 }
 
 export interface Config {
-	databaseUrl: string;
-	passwordPepper: Buffer;
-	jwtAccessSecret: string;
-	jwtRefreshSecret: string;
-	corsOrigin: string;
-	serverPort: number;
+    databaseUrl: string;
+    passwordPepper: Buffer;
+    jwtAccessSecret: string;
+    jwtRefreshSecret: string;
+    jwtVerificationSecret: string;
+	emailHost: string;
+	emailUser: string;
+	emailPass: string;
+    corsOrigin: string;
+    serverPort: number;
 }
