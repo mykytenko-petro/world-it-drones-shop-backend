@@ -30,6 +30,7 @@ export function createConfig(): Config {
         passwordPepper: Buffer.from(required("PASSWORD_PEPPER"), "hex"),
         jwtAccessSecret: required("JWT_ACCESS_SECRET"),
         jwtRefreshSecret: required("JWT_REFRESH_SECRET"),
+        jwtVerificationSecret: required("JWT_VERIFICATION_SECRET"),
         corsOrigin: required("CORS_ORIGIN"),
         serverPort: optionalInt("SERVER_PORT", 8000),
     };
@@ -40,6 +41,7 @@ export interface Config {
     passwordPepper: Buffer;
     jwtAccessSecret: string;
     jwtRefreshSecret: string;
+    jwtVerificationSecret: string;
     corsOrigin: string;
     serverPort: number;
 }
