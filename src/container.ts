@@ -1,4 +1,5 @@
 import type { Config } from "./config";
+import { createAuthHandler, createAuthRouter } from "./features/auth";
 import { createPasswordHasher } from "./lib/password";
 import { createTokenSigner } from "./lib/tokens";
 
@@ -11,9 +12,12 @@ export function createContainer(config: Config) {
         config.jwtRefreshSecret,
     );
 
+    const authHandler = createAuthHandler()
+    const authRouter = createAuthRouter(authHandler)
+
     return {
         routers: {
-
+            authRouter
         },
     };
 }
