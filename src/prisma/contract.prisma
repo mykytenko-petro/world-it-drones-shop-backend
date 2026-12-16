@@ -103,4 +103,8 @@ model Cart {
   user     User      @relation(fields: [userId], references: [id])
   products Product[]
   orders   Order[]
+<<<<<<< Updated upstream
 }
+=======
+}
+>>>>>>> Stashed changes

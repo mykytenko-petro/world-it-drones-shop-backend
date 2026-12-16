@@ -5,17 +5,19 @@ import type { Config } from "./config";
 import { createContainer } from "./container";
 
 export function createApp(config: Config) {
-    const { routers } = createContainer(config);
-    const app = express();
+	const { routers } = createContainer(config);
+	const app = express();
 
-    app.use(
-        cors({
-            origin: config.corsOrigin,
-            credentials: true,
-        }),
-    );
-    app.use(express.json());
-    app.use(cookieParser());
+	app.use(
+		cors({
+			origin: config.corsOrigin,
+			credentials: true,
+		}),
+	);
+	app.use(express.json());
+	app.use(cookieParser());
 
-    return app;
+	app.use("/auth", routers.auth);
+
+	return app;
 }
