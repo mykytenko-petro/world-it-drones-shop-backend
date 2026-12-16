@@ -3,8 +3,9 @@ import "dotenv/config";
 import jwt from "jsonwebtoken";
 import type { TokenService } from "../features/auth/application/auth.types";
 
-export function createTokenSigner(accessSecret: string,
-	refreshSecret: string
+export function createTokenSigner(
+	accessSecret: string,
+	refreshSecret: string,
 ): TokenService {
 	return {
 		signAccessToken(userId: number): string {
@@ -27,7 +28,10 @@ export function createTokenSigner(accessSecret: string,
 				const payload = jwt.verify(token, accessSecret, {
 					algorithms: ["HS256"],
 				});
-				if (typeof payload === "string" || typeof payload.sub !== "string") {
+				if (
+					typeof payload === "string" ||
+					typeof payload.sub !== "string"
+				) {
 					throw new Error();
 				}
 				const userId = Number(payload.sub);
@@ -56,6 +60,6 @@ export function createTokenSigner(accessSecret: string,
 		},
 		hash(token: string): string {
 			return createHash("sha256").update(token).digest("hex");
-		}
-	}
+		},
+	};
 }
