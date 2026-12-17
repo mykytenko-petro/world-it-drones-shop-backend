@@ -3,8 +3,10 @@ import "dotenv/config";
 import jwt from "jsonwebtoken";
 import type { TokenService } from "../features/auth/application/auth.types";
 
-export function createTokenSigner(accessSecret: string,
-	refreshSecret: string
+export function createTokenSigner(
+	accessSecret: string,
+	refreshSecret: string,
+	registerSecret: string,
 ): TokenService {
 	return {
 		signAccessToken(userId: number): string {
@@ -22,6 +24,13 @@ export function createTokenSigner(accessSecret: string,
 				expiresIn: "7d",
 			});
 		},
+		signRegisterToken(email: string): string {
+			return jwt.sign({ purpose: "register" }, registerSecret, {
+				algorithm: "HS256",
+				subject: email,
+				expiresIn: "30m",
+			});
+		},
 		verifyAccessToken(token: string): number {
 			try {
 				const payload = jwt.verify(token, accessSecret, {
@@ -32,7 +41,8 @@ export function createTokenSigner(accessSecret: string,
 				}
 				const userId = Number(payload.sub);
 				return userId;
-			} catch (_error) {
+			}
+			catch (_error) {
 				throw new Error("INVALID_ACCESS_TOKEN");
 			}
 		},
@@ -50,12 +60,13 @@ export function createTokenSigner(accessSecret: string,
 				}
 				const userId = Number(payload.sub);
 				return userId;
-			} catch (_error) {
+			}
+			catch (_error) {
 				throw new Error("INVALID_REFRESH_TOKEN");
 			}
 		},
 		hash(token: string): string {
 			return createHash("sha256").update(token).digest("hex");
-		}
-	}
+		},
+	};
 }

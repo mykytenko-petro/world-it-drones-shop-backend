@@ -3,16 +3,16 @@
 model User {
     id              Int         @id @default(autoincrement())
     firstName       String
-    lastNAme        String
+    lastName        String
     patronymic      String?
     email           String      @unique
-    passwordHAsh    String
+    passwordHash    String
     birthDate       DateTime?
 
-    sessions        Sesssion[]
+    sessions        Session[]
 }
 
-model Sesssion {
+model Session {
     id              Int         @id @default(autoincrement())
     tokenHash       String      @unique
     userId          Int

@@ -2,38 +2,68 @@
 // import type { RefreshRepository } from "../../domain/refresh-session/repository";
 // import type { UserRepository } from "../../domain/user/repository";
 
-export interface AuthInput {
+import type { Request, Response } from "express";
+
+export interface AuthInput
+{
+	email: string;
 //	email: string;
 	password: string;
 }
 
-export interface PasswordHasher {
+export interface PasswordHasher
+{
 	hash: (password: string) => Promise<string>;
 	verify: (hash: string, password: string) => Promise<boolean>;
 }
 
-export interface RefreshTokenHasher {
+export interface RefreshTokenHasher
+{
 	hash: (token: string) => string;
 }
 
-export interface TokenService {
+export interface TokenService
+{
 	signAccessToken: (userId: number) => string;
 	signRefreshToken: (userId: number) => string;
+	signRegisterToken: (email: string) => string;
 	verifyAccessToken: (token: string) => number;
 	verifyRefreshToken: (token: string) => number;
 	hash: (token: string) => string;
 }
 
-export interface UserTokens {
+export interface UserTokens
+{
 	accessToken: string;
 	refreshToken: string;
 }
 
-export interface AuthServiceDependencies {
+export interface AuthServiceDependencies
+{
 //	users: UserRepository, 
 //	sessions: RefreshRepository,
 	passwords: PasswordHasher,
 	tokens: TokenService
+}
+
+export interface PendingRegisterEntry
+{
+	email: string;
+	passwordHash: string;
+	expiresAt: number;
+}
+
+export interface AuthServiceContract
+{
+	register: (input: AuthInput) => Promise<{ token: string }>;
+}
+
+export interface AuthHeaderContract
+{
+	register: (
+		req: Request<Record<string, string>, unknown, AuthInput>,
+		res: Response,
+	) => Promise<void>;
 }
 
 // export interface UserService {
