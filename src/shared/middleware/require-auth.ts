@@ -1,25 +1,21 @@
 import type { RequestHandler } from "express";
+import { readAccessToken } from "../../features/auth/transport/auth.cookies";
+import { UnauthorizedError } from "../error";
 
 export function createRequireAuth(
 	verifyAccessToken: (token: string) => number,
 ): RequestHandler {
 	return (req, res, next) => {
-		const token = req.cookies?.accessToken;
+		const token = readAccessToken(req);
 
-		if (typeof token !== "string") {
-			res.status(401).json({
-				message: "Unauthorized",
-			});
-			return;
+		if (!token) {
+			throw new UnauthorizedError();
 		}
 		try {
-			const userId = verifyAccessToken(token);
-			res.locals["userId"] = userId;
-			next();
+			res.locals["userId"] = verifyAccessToken(token);
 		} catch {
-			res.status(401).json({
-				message: "Unauthorized",
-			});
+			throw new UnauthorizedError();
 		}
+		next();
 	};
 }

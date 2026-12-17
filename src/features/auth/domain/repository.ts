@@ -7,8 +7,13 @@ export interface UserRepository {
 }
 
 export interface SessionRepository {
-	findByTokenHash(tokenHash: string): Promise<Session>;
+	findByTokenHash(tokenHash: string): Promise<Session | null>;
 	create(): Promise<Session>; // TODO: make positional parameters
 	deleteByTokenHash(tokenHash: string): Promise<void>;
 	deleteByUserId(userId: number): Promise<void>;
+	update(
+		oldHash: string,
+		newHash: string,
+		expiresAt: Date,
+	): Promise<boolean>;
 }

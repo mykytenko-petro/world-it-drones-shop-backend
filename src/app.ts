@@ -17,9 +17,8 @@ export function createApp(config: Config) {
 	);
 	app.use(express.json());
 	app.use(cookieParser());
-	app.use(errorHandler);
-
 	app.use("/auth", routers.authRouter);
+	app.use(errorHandler);
 
 	return app;
 }
