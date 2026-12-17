@@ -1,13 +1,13 @@
 import { createHash, randomUUID } from "node:crypto";
 import "dotenv/config";
 import jwt from "jsonwebtoken";
-import type { TokenService } from "../features/auth/application/auth.types";
+import type { TokenServiceContract } from "../features/auth/application/auth.types";
 
-export function createTokenSigner(
+export function createTokenService(
 	accessSecret: string,
 	refreshSecret: string,
-	registerSecret: string,
-): TokenService {
+	verifySecret: string,
+): TokenServiceContract {
 	return {
 		signAccessToken(userId: number): string {
 			return jwt.sign({}, accessSecret, {
@@ -36,7 +36,10 @@ export function createTokenSigner(
 				const payload = jwt.verify(token, accessSecret, {
 					algorithms: ["HS256"],
 				});
-				if (typeof payload === "string" || typeof payload.sub !== "string") {
+				if (
+					typeof payload === "string" ||
+					typeof payload.sub !== "string"
+				) {
 					throw new Error();
 				}
 				const userId = Number(payload.sub);
@@ -63,6 +66,34 @@ export function createTokenSigner(
 			}
 			catch (_error) {
 				throw new Error("INVALID_REFRESH_TOKEN");
+			}
+		},
+		signVerificationToken(email: string) {
+			const modifiedEmail = email.trim().toLowerCase();
+			return jwt.sign({}, verifySecret, {
+				algorithm: "HS256",
+				subject: modifiedEmail,
+				expiresIn: "30m",
+			});
+		},
+		verifyVerificationToken(token: string): string {
+			try {
+				const payload = jwt.verify(token, verifySecret, {
+					algorithms: ["HS256"],
+				});
+				if (
+					typeof payload === "string" ||
+					typeof payload.sub !== "string"
+				) {
+					throw new Error();
+				}
+				const email = payload.sub.trim().toLowerCase();
+				if (!email) {
+					throw new Error();
+				}
+				return email;
+			} catch (_error) {
+				throw new Error("INVALID_VERIFICATION_TOKEN");
 			}
 		},
 		hash(token: string): string {

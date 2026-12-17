@@ -18,8 +18,10 @@
     "dotenv": "^18.0.10",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
+    "nodemailer": "^10.6.7",
     "pg": "^8.23.1",
-    "temporal-polyfill": "^1.0.9",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -29,8 +31,7 @@
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.4",
-    "prisma": "^8.0.0-rc.41",
-    "tsx": "^4.23.16",
-    "typescript": "^7.0.2"
+    "@types/nodemailer": "^8.0.2",
+    "prisma": "^8.0.0-rc.41"
   }
 }
