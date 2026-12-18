@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import "dotenv/config";
 import jwt from "jsonwebtoken";
-import type { TokenSignerContract } from "../features/auth/application/auth.types";
+import type { TokenSignerContract } from "../features/auth";
 
 export function createTokenSigner(
 	accessSecret: string,

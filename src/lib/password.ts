@@ -1,6 +1,6 @@
 import "dotenv/config";
 import argon2 from "argon2";
-import type { PasswordHasherContract } from "../features/auth/application/auth.types";
+import type { PasswordHasherContract } from "../features/auth";
 
 export function createPasswordHasher(pepper: Buffer): PasswordHasherContract {
 	return {

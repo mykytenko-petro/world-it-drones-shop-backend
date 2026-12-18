@@ -1,13 +1,13 @@
 import type { Config } from "./config";
 import {
 	createAuthHandler,
+	createAuthRepository,
 	createAuthRouter,
+	createAuthService,
+	createPendingRegistrationRepository,
 	createRequireAuth,
+	createSessionRepository,
 } from "./features/auth";
-import { createAuthService } from "./features/auth/application/auth.service";
-import { createAuthRepository } from "./features/auth/data/auth.repository";
-import { createPendingRegistrationRepository } from "./features/auth/data/pending-registration.repository";
-import { createSessionRepository } from "./features/auth/data/session.repository";
 import { createEmailSender } from "./lib/email";
 import { createPasswordHasher } from "./lib/password";
 import { createTokenSigner } from "./lib/tokens";
