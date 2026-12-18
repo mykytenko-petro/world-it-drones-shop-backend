@@ -1,22 +1,127 @@
 // use prisma-8
 
 model User {
-    id              Int         @id @default(autoincrement())
-    firstName       String
-    lastNAme        String
-    patronymic      String?
-    email           String      @unique
-    passwordHAsh    String
-    birthDate       DateTime?
+	id           Int       @id @default(autoincrement())
+	firstName    String
+	lastName     String
+	patronymic   String?
+	email        String    @unique
+	passwordHash String
+	birthDate    DateTime?
 
-    sessions        Sesssion[]
+	sessions  Session[]
+	addresses Address[]
+	orders    Order[]
+	cart      Cart?
 }
 
-model Sesssion {
-    id              Int         @id @default(autoincrement())
-    tokenHash       String      @unique
-    userId          Int
-    user            User        @relation(fields: [userId], references: [id])
-    createdAt       DateTime    @default(now())
-    expiresAt       DateTime
+model Session {
+	id        Int      @id @default(autoincrement())
+	tokenHash String   @unique
+	userId    Int
+	user      User     @relation(fields: [userId], references: [id])
+	createdAt DateTime @default(now())
+	expiresAt DateTime
+}
+
+model CartItem {
+	id        Int     @id @default(autoincrement())
+	count     Int
+	cartId    Int
+	cart      Cart    @relation(fields: [cartId], references: [id])
+	productId Int
+	product   Product @relation(fields: [productId], references: [id])
+}
+
+model Order {
+	id                  Int            @id @default(autoincrement())
+	userId              Int
+	user                User           @relation(fields: [userId], references: [id])
+	cartId              Int
+	cart                Cart           @relation(fields: [cartId], references: [id])
+	orderNumber         Int
+	shipmentNumber      Int
+	recipientName       String
+	recipientSurname    String
+	recipientPatronymic String
+	recipientPhone      String
+	recipientEmail      String
+	comment             String
+	deliveryMethodId    Int
+	deliveryMethod      DeliveryMethod @relation(fields: [deliveryMethodId], references: [id])
+	deliveryCity        String?
+	deliveryAddress     String?
+	courierAddressId    Int
+	courierAddress      Address        @relation(fields: [courierAddressId], references: [id])
+	paymentMethod       Boolean
+	discount            Int?
+	totalPrice          Int
+	finalPrice          Int
+}
+
+model Cart {
+	id     Int        @id @default(autoincrement())
+	userId Int        @unique
+	user   User       @relation(fields: [userId], references: [id])
+	items  CartItem[]
+	orders Order[]
+}
+
+model DeliveryMethod {
+	id        Int     @id @default(autoincrement())
+	city      String
+	address   String
+	icon      String
+	isCourier Boolean
+	orders    Order[]
+}
+
+model Address {
+	id        Int     @id @default(autoincrement())
+	userId    Int
+	user      User    @relation(fields: [userId], references: [id])
+	city      String
+	street    String
+	building  String
+	apartment String?
+	entrance  String?
+	isDefault Boolean
+	orders    Order[]
+}
+
+model Product {
+	id          Int                     @id @default(autoincrement())
+	name        String                  @unique
+	description ProductDescriptionBlock[]
+	price       Int
+	discount    Int?
+	categoryId  Int
+	category    Category                @relation(fields: [categoryId], references: [id])
+	cartItems   CartItem[]
+	isAvailable Boolean
+}
+
+model Category {
+	id       Int       @id @default(autoincrement())
+	name     String
+	products Product[]
+}
+
+model ProductDescriptionBlock {
+	id              Int              @id @default(autoincrement())
+	title           String
+	text            String
+	mediaUrl        String?
+	layout          String
+	productId       Int
+	product         Product          @relation(fields: [productId], references: [id])
+	characteristics Characteristic[]
+}
+
+model Characteristic {
+	id            Int                   @id @default(autoincrement())
+	label         String
+	value         String
+	descriptionId Int
+	description   ProductDescriptionBlock @relation(fields: [descriptionId], references: [id])
 }
