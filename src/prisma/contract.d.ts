@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'4be7944224908312a91afb7bcb5c0306a287a46e154b63352e475b3efdea9c93'>;
+  StorageHashBase<'87e2d21337bef31dcf78e2b1c5faa3f3a7a14b28e22ebcc1c70217a5a5eabb70'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -422,6 +422,7 @@ export namespace Models {
     lastName: FieldOutputTypes['public']['User']['lastName'];
     passwordHash: FieldOutputTypes['public']['User']['passwordHash'];
     patronymic: FieldOutputTypes['public']['User']['patronymic'];
+    phone: FieldOutputTypes['public']['User']['phone'];
     addresses: public_Address[];
     cart: public_Cart | null;
     orders: public_Order[];
@@ -1212,7 +1213,7 @@ type ContractBase = Omit<
                 readonly lastName: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly passwordHash: {
@@ -1222,6 +1223,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly patronymic: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly phone: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
@@ -1939,7 +1946,7 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly lastName: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly passwordHash: {
@@ -1947,6 +1954,10 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly patronymic: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly phone: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -2006,6 +2017,7 @@ type ContractBase = Omit<
                 readonly lastName: { readonly column: 'lastName' };
                 readonly passwordHash: { readonly column: 'passwordHash' };
                 readonly patronymic: { readonly column: 'patronymic' };
+                readonly phone: { readonly column: 'phone' };
               };
             };
           };

@@ -1135,7 +1135,7 @@
                 }
               },
               "lastName": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -1149,6 +1149,13 @@
                 }
               },
               "patronymic": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "phone": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -1241,6 +1248,9 @@
                 },
                 "patronymic": {
                   "column": "patronymic"
+                },
+                "phone": {
+                  "column": "phone"
                 }
               },
               "namespaceId": "public",
@@ -2114,7 +2124,7 @@
                 "lastName": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false
+                  "nullable": true
                 },
                 "passwordHash": {
                   "codecId": "pg/text@1",
@@ -2122,6 +2132,11 @@
                   "nullable": false
                 },
                 "patronymic": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "phone": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
@@ -2148,7 +2163,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "4be7944224908312a91afb7bcb5c0306a287a46e154b63352e475b3efdea9c93"
+    "storageHash": "87e2d21337bef31dcf78e2b1c5faa3f3a7a14b28e22ebcc1c70217a5a5eabb70"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

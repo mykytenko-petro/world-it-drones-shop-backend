@@ -1,22 +1,22 @@
 import { createHash, randomUUID } from "node:crypto";
 import "dotenv/config";
 import jwt from "jsonwebtoken";
-import type { TokenServiceContract } from "../features/auth/application/auth.types";
+import type { TokenSignerContract } from "../features/auth/application/auth.types";
 
-export function createTokenService(
+export function createTokenSigner(
 	accessSecret: string,
 	refreshSecret: string,
 	verifySecret: string,
-): TokenServiceContract {
+): TokenSignerContract {
 	return {
-		signAccessToken(userId: number): string {
+		signAccessToken(userId) {
 			return jwt.sign({}, accessSecret, {
 				algorithm: "HS256",
 				subject: String(userId),
 				expiresIn: "15m",
 			});
 		},
-		signRefreshToken(userId: number): string {
+		signRefreshToken(userId) {
 			return jwt.sign({ type: "refresh" }, refreshSecret, {
 				algorithm: "HS256",
 				subject: String(userId),
@@ -24,7 +24,7 @@ export function createTokenService(
 				expiresIn: "7d",
 			});
 		},
-		verifyAccessToken(token: string): number {
+		verifyAccessToken(token) {
 			try {
 				const payload = jwt.verify(token, accessSecret, {
 					algorithms: ["HS256"],
@@ -41,7 +41,7 @@ export function createTokenService(
 				throw new Error("INVALID_ACCESS_TOKEN");
 			}
 		},
-		verifyRefreshToken(token: string): number {
+		verifyRefreshToken(token) {
 			try {
 				const payload = jwt.verify(token, refreshSecret, {
 					algorithms: ["HS256"],
@@ -59,7 +59,7 @@ export function createTokenService(
 				throw new Error("INVALID_REFRESH_TOKEN");
 			}
 		},
-		signVerificationToken(email: string) {
+		signVerificationToken(email) {
 			const modifiedEmail = email.trim().toLowerCase();
 			return jwt.sign({}, verifySecret, {
 				algorithm: "HS256",
@@ -67,7 +67,7 @@ export function createTokenService(
 				expiresIn: "30m",
 			});
 		},
-		verifyVerificationToken(token: string): string {
+		verifyVerificationToken(token) {
 			try {
 				const payload = jwt.verify(token, verifySecret, {
 					algorithms: ["HS256"],
@@ -87,7 +87,7 @@ export function createTokenService(
 				throw new Error("INVALID_VERIFICATION_TOKEN");
 			}
 		},
-		hash(token: string): string {
+		hash(token) {
 			return createHash("sha256").update(token).digest("hex");
 		},
 	};

@@ -1,7 +1,11 @@
 import type { UserEntity } from "./auth.entity";
 
-export interface UserRepository {
-	getById(id: number): Promise<UserEntity>;
-	getByEmail(email: string): Promise<UserEntity>;
-	create(): Promise<UserEntity>;
+export interface AuthRepositoryContract {
+	createUser: (
+		email: string,
+		passwordHash: string,
+		firstName: string,
+	) => Promise<UserEntity>;
+	getUserByEmail: (email: string) => Promise<UserEntity>;
+	getUserById: (id: number) => Promise<UserEntity>;
 }
