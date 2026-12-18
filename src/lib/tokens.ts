@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import "dotenv/config";
 import jwt from "jsonwebtoken";
 import type { TokenSignerContract } from "../features/auth";
+import { UnauthorizedError } from "../shared/error";
 
 export function createTokenSigner(
 	accessSecret: string,
@@ -38,7 +39,7 @@ export function createTokenSigner(
 				const userId = Number(payload.sub);
 				return userId;
 			} catch (_error) {
-				throw new Error("INVALID_ACCESS_TOKEN");
+				throw new UnauthorizedError("INVALID_ACCESS_TOKEN");
 			}
 		},
 		verifyRefreshToken(token) {
@@ -56,7 +57,7 @@ export function createTokenSigner(
 				const userId = Number(payload.sub);
 				return userId;
 			} catch (_error) {
-				throw new Error("INVALID_REFRESH_TOKEN");
+				throw new UnauthorizedError("INVALID_REFRESH_TOKEN");
 			}
 		},
 		signVerificationToken(email) {
@@ -89,7 +90,7 @@ export function createTokenSigner(
 				
 				return email;
 			} catch (_error) {
-				throw new Error("INVALID_VERIFICATION_TOKEN");
+				throw new UnauthorizedError("INVALID_VERIFICATION_TOKEN");
 			}
 		},
 		hash(token) {
