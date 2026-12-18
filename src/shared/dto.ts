@@ -12,6 +12,11 @@ export interface ValidationIssue {
 	message: string;
 }
 
+export interface ValidationErrorResponse {
+	message: string;
+	errors: ValidationIssue[];
+}
+
 export const IdParamsSchema = z.object({
 	id: z.coerce.number().int().positive(),
 });

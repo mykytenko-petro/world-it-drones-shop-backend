@@ -22,6 +22,9 @@ export function createAuthService(
 	passwordHasher: PasswordHasherContract,
 	tokenSigner: TokenSignerContract,
 ): AuthServiceContract {
+	const RESEND_COOLDOWN_MS = 60 * 1000;
+	const PENDING_REGISTRATION_TTL_SECONDS = 30 * 60;
+
 	return {
 		async register(email, password, firstName) {
 			const existingUser = await authRepository.getUserByEmail(email);
@@ -29,8 +32,6 @@ export function createAuthService(
 			if (existingUser) {
 				throw new ConflictError(`User with email: ${email}`);
 			}
-
-			const RESEND_COOLDOWN_MS = 60 * 1000;
 
 			const existingPending =
 				await pendingRegistrationRepository.findPendingRegistrationByEmail(
@@ -56,7 +57,7 @@ export function createAuthService(
 				passwordHash,
 				firstName,
 				Date.now(),
-				30 * 60,
+				PENDING_REGISTRATION_TTL_SECONDS,
 			);
 		},
 
@@ -147,6 +148,36 @@ export function createAuthService(
 			return {
 				id: user.id,
 			};
+		},
+
+		async resendVerification(email) {
+			const existingPending =
+				await pendingRegistrationRepository.findPendingRegistrationByEmail(
+					email,
+				);
+
+			if (!existingPending) {
+				throw new NotFoundError(
+					"Pending registration not found or expired",
+				);
+			}
+
+			if (Date.now() - existingPending.lastSentAt < RESEND_COOLDOWN_MS) {
+				throw new TooManyRequestsError();
+			}
+
+			await emailService.sendVerificationEmail(
+				email,
+				tokenSigner.signVerificationToken(email),
+			);
+
+			await pendingRegistrationRepository.createPendingRegistration(
+				email,
+				existingPending.passwordHash,
+				existingPending.firstName,
+				Date.now(),
+				PENDING_REGISTRATION_TTL_SECONDS,
+			);
 		},
 	};
 }

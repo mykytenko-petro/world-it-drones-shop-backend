@@ -1,5 +1,9 @@
 import type { Config } from "./config";
-import { createAuthHandler, createAuthRouter } from "./features/auth";
+import {
+	createAuthHandler,
+	createAuthRouter,
+	createRequireAuth,
+} from "./features/auth";
 import { createAuthService } from "./features/auth/application/auth.service";
 import { createAuthRepository } from "./features/auth/data/auth.repository";
 import { createPendingRegistrationRepository } from "./features/auth/data/pending-registration.repository";
@@ -40,11 +44,14 @@ export function createContainer(config: Config, db: Database) {
 		tokenSigner,
 	);
 
+	// middleware
+	const requireAuth = createRequireAuth(tokenSigner.verifyAccessToken);
+
 	// handlers
 	const authHandler = createAuthHandler(authService);
-	
+
 	// routers
-	const authRouter = createAuthRouter(authHandler);
+	const authRouter = createAuthRouter(authHandler, requireAuth);
 
 	return {
 		routers: {

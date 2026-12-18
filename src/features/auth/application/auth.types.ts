@@ -24,6 +24,7 @@ export interface AuthServiceContract {
 	verifyEmail: (token: string) => Promise<{
 		id: number;
 	}>;
+	resendVerification: (email: string) => Promise<void>;
 }
 
 export interface PasswordHasherContract {
