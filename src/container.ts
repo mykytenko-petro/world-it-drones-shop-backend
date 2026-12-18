@@ -1,28 +1,57 @@
 import type { Config } from "./config";
-import { createAuthHandler, createAuthRouter } from "./features/auth";
-import { createEmailService } from "./lib/email";
+import {
+	createAuthHandler,
+	createAuthRepository,
+	createAuthRouter,
+	createAuthService,
+	createPendingRegistrationRepository,
+	createRequireAuth,
+	createSessionRepository,
+} from "./features/auth";
+import { createEmailSender } from "./lib/email";
 import { createPasswordHasher } from "./lib/password";
-import { createTokenService } from "./lib/tokens";
+import { createTokenSigner } from "./lib/tokens";
+import { createEmailService } from "./shared/services/email.service";
+import type { Database } from "./shared/types";
 
-export function createContainer(config: Config) {
+export function createContainer(config: Config, db: Database) {
     // lib
     const passwordHasher = createPasswordHasher(config.passwordPepper);
-    const tokenService = createTokenService(
+    const tokenSigner = createTokenSigner(
         config.jwtAccessSecret,
         config.jwtRefreshSecret,
         config.jwtVerificationSecret
     );
-    const emailService = createEmailService(
+    const emailSender = createEmailSender(
 		config.emailHost,
 		config.emailUser,
 		config.emailPass
 	)
 
+	// repositories
+	const authRepository = createAuthRepository(db);
+	const sessionRepository = createSessionRepository(db);
+	const pendingRegistrationRepository = createPendingRegistrationRepository();
+
+	// services
+	const emailService = createEmailService(emailSender);
+	const authService = createAuthService(
+		emailService,
+		authRepository,
+		sessionRepository,
+		pendingRegistrationRepository,
+		passwordHasher,
+		tokenSigner,
+	);
+
+	// middleware
+	const requireAuth = createRequireAuth(tokenSigner.verifyAccessToken);
+
 	// handlers
-	const authHandler = createAuthHandler();
-	
+	const authHandler = createAuthHandler(authService);
+
 	// routers
-	const authRouter = createAuthRouter(authHandler);
+	const authRouter = createAuthRouter(authHandler, requireAuth);
 
 	return {
 		routers: {

@@ -16,7 +16,12 @@ function toIssues(error: ZodError): ValidationIssue[] {
     }));
 }
 
-export function validate(schemas: RequestSchemas): RequestHandler {
+export function validate<
+    P = unknown,
+    ResBody = unknown,
+    ReqBody = unknown,
+    ReqQuery = unknown,
+>(schemas: RequestSchemas): RequestHandler<P, ResBody, ReqBody, ReqQuery> {
     return (req, _, next) => {
         if (schemas.params) {
             const result = schemas.params.safeParse(req.params);
@@ -71,7 +76,7 @@ export function validate(schemas: RequestSchemas): RequestHandler {
                 return;
             }
 
-            req.body = result.data;
+            req.body = result.data as ReqBody;
         }
 
         next();

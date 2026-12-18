@@ -1,10 +1,11 @@
 import nodemailer from "nodemailer";
+import type { EmailSenderContract } from "../shared/services/email.types";
 
-export function createEmailService(
+export function createEmailSender(
 	host: string,
 	user: string,
 	pass: string,
-) {
+): EmailSenderContract {
 	const transporter = nodemailer.createTransport({
 		host: host,
 		port: 587,
@@ -16,23 +17,12 @@ export function createEmailService(
 	});
 
 	return {
-		async sendVerificationEmail(
-			to: string,
-			verificationToken: string,
-		) {
-			const verifyUrl = `http://127.0.0.1/auth/verify-email?token=${encodeURIComponent(verificationToken)}`; //TODO: introduce frontend redirect later
-	
-			const info = await transporter.sendMail({
-				to: to,
-				subject: "Пiдтвердження email",
-				text: `Для пiдтвердження пошти перейдiть по посиланню: ${verifyUrl}`,
+		async sendEmail(to, subject, text) {
+			await transporter.sendMail({
+				to,
+				subject,
+				text,
 			});
-	
-			return {
-				test: info,
-				verificationToken,
-				verifyUrl,
-			};
-		}
+		},
 	};
 }

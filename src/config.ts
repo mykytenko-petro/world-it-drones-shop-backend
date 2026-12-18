@@ -34,9 +34,9 @@ export function createConfig(): Config {
         jwtRefreshSecret: required("JWT_REFRESH_SECRET"),
         jwtVerificationSecret: required("JWT_VERIFICATION_SECRET"),
         
-		emailHost: required("EMAIL_HOST"),
-		emailUser: required("EMAIL_USER"),
-		emailPass: required("EMAIL_PASS"),
+		emailHost: required("SMTP_HOST"),
+		emailUser: required("SMTP_USER"),
+		emailPass: required("SMTP_PASS"),
 
 		corsOrigin: required("CORS_ORIGIN"),
         
