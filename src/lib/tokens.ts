@@ -60,7 +60,8 @@ export function createTokenSigner(
 			}
 		},
 		signVerificationToken(email) {
-			const modifiedEmail = email.trim().toLowerCase();
+			const modifiedEmail = email;
+
 			return jwt.sign({}, verifySecret, {
 				algorithm: "HS256",
 				subject: modifiedEmail,
@@ -72,16 +73,20 @@ export function createTokenSigner(
 				const payload = jwt.verify(token, verifySecret, {
 					algorithms: ["HS256"],
 				});
+				
 				if (
 					typeof payload === "string" ||
 					typeof payload.sub !== "string"
 				) {
 					throw new Error();
 				}
-				const email = payload.sub.trim().toLowerCase();
+
+				const email = payload.sub;
+				
 				if (!email) {
 					throw new Error();
 				}
+				
 				return email;
 			} catch (_error) {
 				throw new Error("INVALID_VERIFICATION_TOKEN");

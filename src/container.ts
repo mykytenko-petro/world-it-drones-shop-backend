@@ -1,11 +1,13 @@
 import type { Config } from "./config";
 import { createAuthHandler, createAuthRouter } from "./features/auth";
 import { createAuthService } from "./features/auth/application/auth.service";
-import { createAuthRespository } from "./features/auth/data/auth.repository";
+import { createAuthRepository } from "./features/auth/data/auth.repository";
+import { createPendingRegistrationRepository } from "./features/auth/data/pending-registration.repository";
 import { createSessionRepository } from "./features/auth/data/session.repository";
 import { createEmailSender } from "./lib/email";
 import { createPasswordHasher } from "./lib/password";
 import { createTokenSigner } from "./lib/tokens";
+import { createEmailService } from "./shared/services/email.service";
 import type { Database } from "./shared/types";
 
 export function createContainer(config: Config, db: Database) {
@@ -23,17 +25,20 @@ export function createContainer(config: Config, db: Database) {
 	)
 
 	// repositories
-	const authRepository = createAuthRespository(db)
-	const sessionRepository = createSessionRepository(db)
+	const authRepository = createAuthRepository(db);
+	const sessionRepository = createSessionRepository(db);
+	const pendingRegistrationRepository = createPendingRegistrationRepository();
 
 	// services
+	const emailService = createEmailService(emailSender);
 	const authService = createAuthService(
+		emailService,
 		authRepository,
 		sessionRepository,
+		pendingRegistrationRepository,
 		passwordHasher,
 		tokenSigner,
-		emailSender
-	)
+	);
 
 	// handlers
 	const authHandler = createAuthHandler(authService);

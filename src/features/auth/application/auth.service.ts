@@ -1,39 +1,70 @@
-import { UnauthorizedError } from "../../../shared/error";
+import {
+	ConflictError,
+	NotFoundError,
+	TooManyRequestsError,
+	UnauthorizedError,
+} from "../../../shared/error";
+import type { EmailServiceContract } from "../../../shared/services/email.types";
 import type { AuthRepositoryContract } from "../domain/auth.repository";
+import type { PendingRegistrationRepositoryContract } from "../domain/pending-registration.repository";
 import type { SessionRepositoryContract } from "../domain/session.repository";
 import type {
 	AuthServiceContract,
-	EmailSenderContract,
 	PasswordHasherContract,
 	TokenSignerContract,
 } from "./auth.types";
 
 export function createAuthService(
+	emailService: EmailServiceContract,
 	authRepository: AuthRepositoryContract,
 	sessionRepository: SessionRepositoryContract,
+	pendingRegistrationRepository: PendingRegistrationRepositoryContract,
 	passwordHasher: PasswordHasherContract,
 	tokenSigner: TokenSignerContract,
-	emailSender: EmailSenderContract,
 ): AuthServiceContract {
 	return {
 		async register(email, password, firstName) {
+			const existingUser = await authRepository.getUserByEmail(email);
+
+			if (existingUser) {
+				throw new ConflictError(`User with email: ${email}`);
+			}
+
+			const RESEND_COOLDOWN_MS = 60 * 1000;
+
+			const existingPending =
+				await pendingRegistrationRepository.findPendingRegistrationByEmail(
+					email,
+				);
+
+			if (
+				existingPending &&
+				Date.now() - existingPending.lastSentAt < RESEND_COOLDOWN_MS
+			) {
+				throw new TooManyRequestsError();
+			}
+
 			const passwordHash = await passwordHasher.hashPassword(password);
 
-			const user = await authRepository.createUser(
+			await emailService.sendVerificationEmail(
+				email,
+				tokenSigner.signVerificationToken(email),
+			);
+
+			await pendingRegistrationRepository.createPendingRegistration(
 				email,
 				passwordHash,
 				firstName,
+				Date.now(),
+				30 * 60,
 			);
-
-			return {
-				id: user.id,
-			};
 		},
 
 		async login(email, password) {
 			const user = await authRepository.getUserByEmail(email);
 
 			if (
+				!user ||
 				!(await passwordHasher.verifyPassword(
 					user.passwordHash,
 					password,
@@ -90,8 +121,32 @@ export function createAuthService(
 			);
 		},
 
-		async resendEmail(to) {
-			throw new Error("Function not implemented.");
+		async verifyEmail(token: string) {
+			const email = tokenSigner.verifyVerificationToken(token);
+			const userData =
+				await pendingRegistrationRepository.findPendingRegistrationByEmail(
+					email,
+				);
+
+			if (!userData) {
+				throw new NotFoundError(
+					"Pending registration not found or expired",
+				);
+			}
+
+			const user = await authRepository.createUser(
+				userData.email,
+				userData.passwordHash,
+				userData.firstName,
+			);
+
+			await pendingRegistrationRepository.deletePendingRegistrationByEmail(
+				email,
+			);
+
+			return {
+				id: user.id,
+			};
 		},
 	};
 }

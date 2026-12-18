@@ -3,9 +3,7 @@ export interface AuthServiceContract {
 		email: string,
 		password: string,
 		firstName: string
-	) => Promise<{
-		id: number;
-	}>;
+	) => Promise<void>;
 	login: (
 		email: string,
 		password: string,
@@ -23,7 +21,9 @@ export interface AuthServiceContract {
 		email: string;
 	}>;
 	logout: (refreshToken: string) => Promise<void>;
-	resendEmail: (to: string) => Promise<void>;
+	verifyEmail: (token: string) => Promise<{
+		id: number;
+	}>;
 }
 
 export interface PasswordHasherContract {
@@ -41,9 +41,3 @@ export interface TokenSignerContract {
 	hash: (token: string) => string;
 }
 
-export interface EmailSenderContract {
-	sendVerificationEmail: (
-		to: string,
-		verificationToken: string,
-	) => Promise<void>;
-}

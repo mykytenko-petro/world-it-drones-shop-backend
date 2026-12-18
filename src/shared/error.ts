@@ -12,7 +12,7 @@ export class AppError extends Error {
 }
 
 export class NotFoundError extends AppError {
-	constructor(resource: string) {
+	constructor(resource?: string) {
 		super(404, `${resource} not found.`);
 	}
 }

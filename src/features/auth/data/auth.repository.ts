@@ -2,7 +2,7 @@ import { ConflictError, NotFoundError } from "../../../shared/error";
 import type { Database } from "../../../shared/types";
 import type { AuthRepositoryContract } from "../domain/auth.repository";
 
-export function createAuthRespository(db: Database): AuthRepositoryContract {
+export function createAuthRepository(db: Database): AuthRepositoryContract {
 	return {
 		async createUser(email, passwordHash, firstName) {
 			try {
@@ -26,11 +26,7 @@ export function createAuthRespository(db: Database): AuthRepositoryContract {
 		async getUserByEmail(email) {
 			const result = await db.orm.public.User.where({ email }).first();
 
-			if (!result) {
-				throw new NotFoundError(`User with email ${email} not found`);
-			}
-
-			return result;
+			return result ?? null;
 		},
 		async getUserById(id) {
 			const result = await db.orm.public.User.where({ id }).first();
