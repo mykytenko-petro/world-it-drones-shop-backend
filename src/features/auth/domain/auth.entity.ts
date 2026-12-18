@@ -1,4 +1,4 @@
-export interface User {
+export interface UserEntity {
 	id: number;
 	firstName: string;
 	lastName: string;
@@ -7,12 +7,4 @@ export interface User {
 	passwordHash: string;
 	birthDate: Date | null;
 	phone: string | null;
-}
-
-export interface Session {
-	id: number;
-	tokenHash: string;
-	userId: number;
-	createdAt: Date;
-	expiresAt: Date;
 }
