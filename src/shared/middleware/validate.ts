@@ -1,64 +1,84 @@
 import type { RequestHandler } from "express";
 import type { ZodError, ZodType } from "zod";
 import type { ValidationIssue } from "../dto";
+import { ValidationError } from "../error";
 
-interface RequestSchemas{
-    params?: ZodType,
-    body?: ZodType,
-    query?: ZodType,
+interface RequestSchemas {
+    params?: ZodType;
+    body?: ZodType;
+    query?: ZodType;
 }
 
-function toIssues(error: ZodError): ValidationIssue[]{
-    return error.issues.map((issue) => {
-        return {
-            path: issue.path.map(String).join("."),
-            message: issue.message
-        }
-    })
+function toIssues(error: ZodError): ValidationIssue[] {
+    return error.issues.map((issue) => ({
+        path: issue.path.map(String).join("."),
+        message: issue.message,
+    }));
 }
 
-export function validate(
-    schemas: RequestSchemas
-): RequestHandler {
-    return (req, res, next) => {
-        if (schemas.params){
-            const result = schemas.params.safeParse(req.params)
-            if(!result.success){
-                res.status(400).json({
-                    message: "INVALID ROUTE PARAMETERS",
-                    errors: toIssues(result.error)
-                })
-                return
+export function validate<
+    P = unknown,
+    ResBody = unknown,
+    ReqBody = unknown,
+    ReqQuery = unknown,
+>(schemas: RequestSchemas): RequestHandler<P, ResBody, ReqBody, ReqQuery> {
+    return (req, _, next) => {
+        if (schemas.params) {
+            const result = schemas.params.safeParse(req.params);
+
+            if (!result.success) {
+                next(
+                    new ValidationError(
+                        "Invalid route parameters",
+                        400,
+                        toIssues(result.error),
+                    ),
+                );
+                return;
             }
-            req.params = result.data as {}
+
+            req.params = result.data as typeof req.params;
         }
-        if(schemas.query){
-            const result = schemas.query.safeParse(req.query)
-            if(!result.success){
-                res.status(400).json({
-                    message: "INVALID QUERY PARAMETERS",
-                    errors: toIssues(result.error)
-                })
-                return
+
+        if (schemas.query) {
+            const result = schemas.query.safeParse(req.query);
+
+            if (!result.success) {
+                next(
+                    new ValidationError(
+                        "Invalid query parameters",
+                        400,
+                        toIssues(result.error),
+                    ),
+                );
+                return;
             }
+
             Object.defineProperty(req, "query", {
                 value: result.data,
                 writable: true,
                 configurable: true,
-                enumerable: true
-            })
+                enumerable: true,
+            });
         }
-        if(schemas.body){
-            const result = schemas.body.safeParse(req.body)
-            if(!result.success){
-                res.status(422).json({
-                    message: "INVALID REQUEST BODY",
-                    errors: toIssues(result.error)
-                })
-                return
+
+        if (schemas.body) {
+            const result = schemas.body.safeParse(req.body);
+
+            if (!result.success) {
+                next(
+                    new ValidationError(
+                        "Invalid request body",
+                        422,
+                        toIssues(result.error),
+                    ),
+                );
+                return;
             }
-            req.body = result.data
+
+            req.body = result.data as ReqBody;
         }
-        next()
-    }
+
+        next();
+    };
 }

@@ -1,45 +1,44 @@
-// import type { PublicUser } from "../../domain/user/entity";
-// import type { RefreshRepository } from "../../domain/refresh-session/repository";
-// import type { UserRepository } from "../../domain/user/repository";
-
-export interface AuthInput {
-//	email: string;
-	password: string;
+export interface AuthServiceContract {
+	register: (
+		email: string,
+		password: string,
+		firstName: string
+	) => Promise<void>;
+	login: (
+		email: string,
+		password: string,
+	) => Promise<{
+		id: number,
+		accessToken: string;
+		refreshToken: string;
+	}>;
+	refresh: (refreshToken: string) => Promise<{
+		accessToken: string;
+		refreshToken: string;
+	}>;
+	me: (id: number) => Promise<{
+		id: number;
+		email: string;
+	}>;
+	logout: (refreshToken: string) => Promise<void>;
+	verifyEmail: (token: string) => Promise<{
+		id: number;
+	}>;
+	resendVerification: (email: string) => Promise<void>;
 }
 
-export interface PasswordHasher {
-	hash: (password: string) => Promise<string>;
-	verify: (hash: string, password: string) => Promise<boolean>;
+export interface PasswordHasherContract {
+	hashPassword: (password: string) => Promise<string>;
+	verifyPassword: (hash: string, password: string) => Promise<boolean>;
 }
 
-export interface RefreshTokenHasher {
-	hash: (token: string) => string;
-}
-
-export interface TokenService {
+export interface TokenSignerContract {
 	signAccessToken: (userId: number) => string;
 	signRefreshToken: (userId: number) => string;
 	verifyAccessToken: (token: string) => number;
 	verifyRefreshToken: (token: string) => number;
+	signVerificationToken: (email: string) => string;
+	verifyVerificationToken: (token: string) => string;
 	hash: (token: string) => string;
 }
 
-export interface UserTokens {
-	accessToken: string;
-	refreshToken: string;
-}
-
-export interface AuthServiceDependencies {
-//	users: UserRepository, 
-//	sessions: RefreshRepository,
-	passwords: PasswordHasher,
-	tokens: TokenService
-}
-
-// export interface UserService {
-// 	register: (input: AuthInput) => Promise<PublicUser>;
-// 	login: (input: AuthInput) => Promise<{ user: PublicUser } & UserTokens>;
-// 	refresh: (refreshToken: string) => Promise<UserTokens>;
-// 	me: (userId: number) => Promise<PublicUser>;
-// 	logout: (refreshToken?: string) => Promise<void>;
-// }

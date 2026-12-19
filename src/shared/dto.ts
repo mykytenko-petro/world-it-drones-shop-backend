@@ -4,14 +4,19 @@ export interface ErrorResponse {
 	message: string;
 }
 export interface MessageResponse {
-    message: string;
+	message: string;
 }
 
 export interface ValidationIssue {
-    path: string,
-    message: string
+	path: string;
+	message: string;
+}
+
+export interface ValidationErrorResponse {
+	message: string;
+	errors: ValidationIssue[];
 }
 
 export const IdParamsSchema = z.object({
-    id: z.coerce.number().int().positive()
-})
+	id: z.coerce.number().int().positive(),
+});
