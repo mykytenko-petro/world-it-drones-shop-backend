@@ -22,6 +22,14 @@ export function createApp(config: Config) {
 	app.use("/auth", routers.authRouter);
 
 	app.use(errorHandler);
+	app.use(cookieParser());
+	app.use(cors({
+  			origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+  			credentials: true,
+		}),
+	);
 
 	return app;
 }
+
+
