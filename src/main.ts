@@ -1,19 +1,10 @@
-import { createApp } from "./app.js";
-import { config } from "./config.js";
-import { container } from "./container.js";
+import { createApp } from "./app";
+import { createConfig } from "./config";
 
-const app = createApp(container);
+const config = createConfig();
 
-const server = app.listen(config.port, () => {
-	console.log(`Server is running on http://localhost:${config.port}`);
+const app = createApp(config);
+
+app.listen(config.serverPort, () => {
+	console.log(`Server is running on http://127.0.0.1:${config.serverPort}`);
 });
-
-const shutdown = (signal: NodeJS.Signals): void => {
-	console.log(`Received ${signal}. Closing server...`);
-	server.close(() => {
-		process.exit(0);
-	});
-};
-
-process.once("SIGINT", () => shutdown("SIGINT"));
-process.once("SIGTERM", () => shutdown("SIGTERM"));
