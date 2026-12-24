@@ -19,7 +19,7 @@ export function createSessionRepository(
 				tokenHash: oldHash,
 			})
 				.where((s) => s.expiresAt.gt(new Date()))
-				.update({
+				.updateFirst({
 					tokenHash: newHash,
 					expiresAt,
 				});
@@ -30,7 +30,7 @@ export function createSessionRepository(
 		},
 
 		async deleteByTokenHash(tokenHash) {
-			await db.orm.public.Session.where({ tokenHash }).delete();
+			await db.orm.public.Session.where({ tokenHash }).deleteFirst();
 		},
 	};
 }

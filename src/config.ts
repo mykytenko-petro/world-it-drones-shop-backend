@@ -1,3 +1,5 @@
+import "dotenv/config";
+
 function required(name: string) {
 	const value = process.env[name];
 
@@ -25,34 +27,36 @@ function optionalInt(name: string, fallback: number) {
 }
 
 export function createConfig(): Config {
-    return {
-        databaseUrl: required("DATABASE_URL"),
-        
+	return {
+		databaseUrl: required("DATABASE_URL"),
+
 		passwordPepper: Buffer.from(required("PASSWORD_PEPPER"), "hex"),
 
-        jwtAccessSecret: required("JWT_ACCESS_SECRET"),
-        jwtRefreshSecret: required("JWT_REFRESH_SECRET"),
-        jwtVerificationSecret: required("JWT_VERIFICATION_SECRET"),
-        
+		jwtAccessSecret: required("JWT_ACCESS_SECRET"),
+		jwtRefreshSecret: required("JWT_REFRESH_SECRET"),
+		jwtVerificationSecret: required("JWT_VERIFICATION_SECRET"),
+
 		emailHost: required("SMTP_HOST"),
 		emailUser: required("SMTP_USER"),
 		emailPass: required("SMTP_PASS"),
 
 		corsOrigin: required("CORS_ORIGIN"),
-        
+		apiUrl: required("API_URL"),
+
 		serverPort: optionalInt("SERVER_PORT", 8000),
-    };
+	};
 }
 
 export interface Config {
-    databaseUrl: string;
-    passwordPepper: Buffer;
-    jwtAccessSecret: string;
-    jwtRefreshSecret: string;
-    jwtVerificationSecret: string;
+	databaseUrl: string;
+	passwordPepper: Buffer;
+	jwtAccessSecret: string;
+	jwtRefreshSecret: string;
+	jwtVerificationSecret: string;
 	emailHost: string;
 	emailUser: string;
 	emailPass: string;
-    corsOrigin: string;
-    serverPort: number;
+	corsOrigin: string;
+	apiUrl: string;
+	serverPort: number;
 }
