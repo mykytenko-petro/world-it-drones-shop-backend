@@ -17,12 +17,8 @@ export function createEmailSender(
 	});
 
 	return {
-		async sendEmail(to, subject, text) {
-			await transporter.sendMail({
-				to,
-				subject,
-				text,
-			});
+		async sendEmail(params) {
+			await transporter.sendMail(params);
 		},
 	};
 }

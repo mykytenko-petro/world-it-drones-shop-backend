@@ -34,7 +34,7 @@ export function createContainer(config: Config, db: Database) {
 	const pendingRegistrationRepository = createPendingRegistrationRepository();
 
 	// services
-	const emailService = createEmailService(emailSender);
+	const emailService = createEmailService(emailSender, config);
 	const authService = createAuthService(
 		emailService,
 		authRepository,

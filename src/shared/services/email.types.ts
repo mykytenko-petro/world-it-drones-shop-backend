@@ -3,9 +3,10 @@ export interface EmailServiceContract {
 }
 
 export interface EmailSenderContract {
-	sendEmail: (
+	sendEmail: (params: {
 		to: string,
 		subject: string,
-		text: string
-	) => Promise<void>;
+		text?: string,
+		html?: string
+	}) => Promise<void>;
 }
